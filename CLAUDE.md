@@ -54,7 +54,15 @@ Angular 21 con standalone components, **signals** y **zoneless** (sin `zone.js`)
 - `@resttek/web-shared` (`main: src/index.ts`, sin compilar) aporta `API_URL` (InjectionToken), `AuthService/AuthStore/authGuard`, `auth.interceptor` (Bearer), `error.interceptor` (401 -> login) y los componentes de login/registro. **Los cambios en `web-shared` requieren reiniciar el dev server del frontend.**
 - `web-shared/src/lib/styles/base.css` **no se importa** en ningún sitio: cada app tiene su propia copia duplicada en `src/styles.css`, que es la que carga Angular. Un cambio de estilos global hay que replicarlo en cada app.
 
+## Flujo de trabajo con Claude Code
+
+- `/plan-feature <issue o descripción>` genera un plan en `plans/<yyyyMMdd>-<issue>-<descripcion>.md` (rama: el mismo nombre sin la fecha). `/implement-plan <plan>` lo implementa en esa rama. `/commit` hace commits con Conventional Commits. Las dos skills avisan al terminar en el canal de Slack #curso-cc5 mediante el servidor MCP `slack` de `.mcp.json`.
+- Hooks en `.claude/settings.json` (scripts en `.claude/hooks/`):
+  - Se bloquea leer ficheros `.env*`, salvo `.env.example`. También bloquea comandos que solo los mencionan.
+  - `npm run seed` pide confirmación.
+  - La salida de `npm test` / `vitest run` llega filtrada: solo errores y resumen.
+
 ## Otros
 
 - `scripts/seed-issues.sh` crea issues de GitHub desde `scripts/issues.json` (requiere `gh` y `jq`); ver `scripts/README.md`.
-- No es un repositorio git por ahora.
+- Rama principal: `main`.
