@@ -42,13 +42,6 @@ textarea.form-control {
   border-top: 1px solid var(--border-color);
 }
 
-.ingredients-section h3 {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin-bottom: 14px;
-}
-
 .ingredient-chips {
   display: flex;
   flex-wrap: wrap;
@@ -113,25 +106,110 @@ select.form-control {
   padding-right: 32px;
 }
 
-.fake-title {
-  font-size: 22px;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.fake-label {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-secondary);
-}
-
-.fake-subtitle {
+/* El float saca la legend del borde del fieldset y la deja dentro del contenido,
+   con el mismo aspecto que tenía el título anterior. */
+.section-title {
+  float: left;
+  width: 100%;
   font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
   margin-bottom: 14px;
+  padding: 0;
+}
+
+.section-title + * {
+  clear: both;
 }
 
 .btn, .chip-remove {
   cursor: pointer;
+}
+
+/* --- Accesibilidad (WCAG 2.2 AA) --- */
+
+/* 2.4.7 Foco visible: los estilos globales quitan el outline de los botones. */
+.btn:focus-visible,
+.back-link:focus-visible,
+.chip-remove:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 1.4.3 Contraste: --text-muted no llega a 4.5:1 sobre el fondo de los campos. */
+.form-control::placeholder {
+  color: var(--text-secondary);
+}
+
+.form-hint,
+.empty-ingredients {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 18px;
+}
+
+.empty-ingredients {
+  margin-bottom: 14px;
+}
+
+.required {
+  color: #f87171;
+}
+
+/* 3.3.1 Identificación de errores */
+.field-error {
+  font-size: 13px;
+  color: #f87171;
+}
+
+.form-control[aria-invalid="true"] {
+  border-color: #f87171;
+}
+
+fieldset.ingredients-section {
+  border: none;
+  border-top: 1px solid var(--border-color);
+  margin-inline: 0;
+  padding-inline: 0;
+  padding-bottom: 0;
+  min-width: 0;
+}
+
+.ingredient-chips {
+  list-style: none;
+}
+
+/* 2.5.8 Tamaño del objetivo: al menos 24 x 24 px. 1.4.11 Contraste de componentes. */
+.chip-remove {
+  border: none;
+  color: var(--text-secondary);
+  min-width: 24px;
+  min-height: 24px;
+  align-items: center;
+  justify-content: center;
+}
+
+.add-ingredient-select {
+  flex: 1;
+}
+
+.add-ingredient-btn {
+  height: 42px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
