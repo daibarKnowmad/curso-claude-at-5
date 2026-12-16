@@ -1,12 +1,12 @@
 ---
 name: plan-feature
-description: Genera un plan de implementación en Markdown (en la carpeta plans/ de la raíz) para una nueva funcionalidad, un bug, un refactor o una issue, a partir de la plantilla assets/template.md. Usar cuando el usuario pida planificar, preparar o desglosar una tarea, feature, bug o issue antes de implementarla. No implementa nada.
+description: Genera un plan de implementación en Markdown (en la carpeta plans/ de la raíz) para una nueva funcionalidad, un bug, un refactor o una issue, a partir de la plantilla assets/template.md, y avisa en el canal de Slack #curso-cc5 al terminar. Usar cuando el usuario pida planificar, preparar o desglosar una tarea, feature, bug o issue antes de implementarla. No implementa nada.
 argument-hint: "<num_issue o descripción de la tarea>"
 ---
 
 # plan-feature
 
-Genera un plan de implementación y lo guarda en `plans/` en la raíz del proyecto. **Esta skill solo planifica: no modifica código, no crea ramas ni hace commits.**
+Genera un plan de implementación y lo guarda en `plans/` en la raíz del proyecto. Al terminar avisa en el canal de Slack #curso-cc5. **Esta skill solo planifica: no modifica código, no crea ramas ni hace commits.** Para implementar el plan después, usa la skill `implement-plan`.
 
 Entrada del usuario: $ARGUMENTS
 
@@ -60,7 +60,24 @@ Lee [assets/template.md](assets/template.md) y rellénalo completo, sustituyendo
 
 Elimina de la plantilla los textos de ayuda entre llaves; no dejes ningún `{{` en el fichero final.
 
-## 5. Informar
+## 5. Avisar en Slack
+
+Cuando el plan esté guardado, avisa en el canal de Slack **#curso-cc5** con la herramienta de enviar mensajes del servidor MCP `slack` (configurado en `.mcp.json`). Si necesitas el ID del canal, búscalo antes por su nombre con la herramienta de búsqueda de canales del mismo servidor.
+
+Mensaje (en español, breve):
+
+```
+:memo: Plan listo: <título del plan>
+• Plan: plans/<nombre del plan>.md
+• Rama: <rama>
+• Issue: <issue>
+• Tareas: <n> (~<estimación total>)
+• Dudas pendientes: <n> (o «ninguna»)
+```
+
+Si el servidor de Slack no está disponible, no está autorizado o el envío falla, **no bloquees la skill**: termina igualmente y di en tu respuesta que no se ha podido avisar y por qué (por ejemplo, «autoriza Slack con /mcp»).
+
+## 6. Informar
 
 Al terminar, responde con:
 
