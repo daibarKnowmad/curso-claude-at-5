@@ -17,16 +17,24 @@ export class IngredientStore {
   readonly error = this._error.asReadonly()
 
   async loadByRestaurant(restaurantId: string): Promise<void> {
+    if (restaurantId !== this._currentRestaurantId) {
+      this._ingredients.set([])
+    }
     this._currentRestaurantId = restaurantId
     this._loading.set(true)
     this._error.set(null)
     try {
       const data = await firstValueFrom(this.service.getAll(restaurantId))
+      // Si mientras tanto se ha pedido otro restaurante, se descarta esta respuesta.
+      if (restaurantId !== this._currentRestaurantId) return
       this._ingredients.set(data)
     } catch {
+      if (restaurantId !== this._currentRestaurantId) return
       this._error.set('No se pudieron cargar los ingredientes.')
     } finally {
-      this._loading.set(false)
+      if (restaurantId === this._currentRestaurantId) {
+        this._loading.set(false)
+      }
     }
   }
 

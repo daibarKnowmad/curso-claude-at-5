@@ -10,12 +10,14 @@ export class EmployeeStore {
   private readonly _employees = signal<Employee[]>([])
   private readonly _loading = signal(false)
   private readonly _error = signal<string | null>(null)
+  private _currentRestaurantId: string | null = null
 
   readonly employees = this._employees.asReadonly()
   readonly loading = this._loading.asReadonly()
   readonly error = this._error.asReadonly()
 
   async loadAll(): Promise<void> {
+    this._currentRestaurantId = null
     this._loading.set(true)
     this._error.set(null)
     try {
@@ -29,15 +31,24 @@ export class EmployeeStore {
   }
 
   async loadByRestaurant(restaurantId: string): Promise<void> {
+    if (restaurantId !== this._currentRestaurantId) {
+      this._employees.set([])
+    }
+    this._currentRestaurantId = restaurantId
     this._loading.set(true)
     this._error.set(null)
     try {
       const data = await firstValueFrom(this.service.getByRestaurant(restaurantId))
+      // Si mientras tanto se ha pedido otro restaurante, se descarta esta respuesta.
+      if (restaurantId !== this._currentRestaurantId) return
       this._employees.set(data)
     } catch {
+      if (restaurantId !== this._currentRestaurantId) return
       this._error.set('No se pudieron cargar los empleados.')
     } finally {
-      this._loading.set(false)
+      if (restaurantId === this._currentRestaurantId) {
+        this._loading.set(false)
+      }
     }
   }
 
