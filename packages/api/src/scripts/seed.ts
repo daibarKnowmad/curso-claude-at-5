@@ -4,10 +4,37 @@ import { BcryptAuthService } from '@employee/infrastructure/BcryptAuthService.js
 import { SqliteEmployeeRepository } from '@employee/infrastructure/SqliteEmployeeRepository.js'
 import { Employee } from '@employee/domain/Employee.js'
 
+// Orden de borrado: primero las tablas hijas y después las que referencian.
+const TABLES_TO_CLEAR = [
+    'order_items',
+    'orders',
+    'dish_ingredients',
+    'dishes',
+    'ingredients',
+    'employees',
+    'restaurants'
+]
+
+const clearDatabase = async (): Promise<void> => {
+    await dbConfig.run('BEGIN TRANSACTION')
+    try {
+        for (const table of TABLES_TO_CLEAR) {
+            await dbConfig.run(`DELETE FROM ${table}`)
+        }
+        await dbConfig.run('COMMIT')
+    } catch (error) {
+        await dbConfig.run('ROLLBACK')
+        throw error
+    }
+}
+
 const seed = async () => {
     try {
         await dbConfig.initialize()
         console.log('Database initialized.')
+
+        await clearDatabase()
+        console.log('Previous data deleted.')
 
         const authService = new BcryptAuthService()
         const employeeRepo = new SqliteEmployeeRepository(dbConfig)

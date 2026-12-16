@@ -110,7 +110,7 @@ Tras ejecutar `npm run seed`, estas credenciales están disponibles. **La contra
 
 Por ejemplo, para entrar como admin: usuario `admin@resttek.com`, contraseña `admin@resttek.com`.
 
-`seed` usa `INSERT OR IGNORE`, así que puedes ejecutarlo varias veces sin duplicar los datos de prueba. Al terminar imprime la lista completa de credenciales por consola.
+`seed` **borra todos los datos** de la base de datos (restaurantes, empleados, ingredientes, platos y pedidos) y vuelve a crear los de prueba, así que cada ejecución deja la base de datos en el mismo estado inicial. Al terminar imprime la lista completa de credenciales por consola.
 
 ---
 

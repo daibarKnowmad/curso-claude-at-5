@@ -12,7 +12,7 @@ Todo se ejecuta desde la raíz:
 
 ```bash
 npm install                # un solo install para todos los workspaces
-npm run seed               # datos de prueba (idempotente, INSERT OR IGNORE); la contraseña de cada usuario es su email (ej. admin@resttek.com)
+npm run seed               # BORRA todos los datos y crea los de prueba; la contraseña de cada usuario es su email (ej. admin@resttek.com)
 npm run dev:api            # API en :3000 (tsx watch); healthcheck: GET /health
 npm run dev:admin | dev:empleados | dev:clientes   # frontends, con proxy /api -> :3000
 npm test                   # solo corre los tests de la API (vitest)
