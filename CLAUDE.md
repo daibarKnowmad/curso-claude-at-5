@@ -56,7 +56,11 @@ Angular 21 con standalone components, **signals** y **zoneless** (sin `zone.js`)
 
 ## Flujo de trabajo con Claude Code
 
-- `/plan-feature <issue o descripción>` genera un plan en `plans/<yyyyMMdd>-<issue>-<descripcion>.md` (rama: el mismo nombre sin la fecha). `/implement-plan <plan>` lo implementa en esa rama. `/commit` hace commits con Conventional Commits. Las dos skills avisan al terminar en el canal de Slack #curso-cc5 mediante el servidor MCP `slack` de `.mcp.json`.
+- `/plan-feature <issue o descripción>` genera un plan en `plans/<yyyyMMdd>-<issue>-<descripcion>.md` (rama: el mismo nombre sin la fecha). Cada tarea lleva su test y su código.
+- `/implement-plan <plan>` lo implementa en esa rama, sacada de `development`, con TDD estricto y un commit por tarea.
+- `/commit` hace commits con Conventional Commits y pide confirmación del mensaje, salvo cuando lo usa `implement-plan`.
+- Las dos skills avisan al terminar en el canal de Slack #curso-cc5.
+- MCP en `.mcp.json`: `context7` (documentación de librerías), `slack` y `playwright`. Las claves se leen de las variables de entorno `CONTEXT7_API_KEY`, `SLACK_BOT_TOKEN` y `SLACK_TEAM_ID`; nunca se escriben en el repo.
 - Hooks en `.claude/settings.json` (scripts en `.claude/hooks/`):
   - Se bloquea leer ficheros `.env*`, salvo `.env.example`. También bloquea comandos que solo los mencionan.
   - `npm run seed` pide confirmación.
@@ -65,4 +69,4 @@ Angular 21 con standalone components, **signals** y **zoneless** (sin `zone.js`)
 ## Otros
 
 - `scripts/seed-issues.sh` crea issues de GitHub desde `scripts/issues.json` (requiere `gh` y `jq`); ver `scripts/README.md`.
-- Rama principal: `main`.
+- Ramas: `main` es la principal; las ramas de los planes salen de `development` y se mergean en ella.
