@@ -33,12 +33,14 @@
 
 ## Tareas
 
-Cada tarea dura entre 5 y 10 minutos y deja el proyecto compilando y con los tests en verde.
+Cada tarea dura entre 5 y 10 minutos y se hace con TDD: primero el test (que falla), luego el código que lo hace pasar. Al terminarla, el proyecto compila, los tests están en verde y se hace un commit con el test, el código y este plan.
 
 ### Fase 1: {{nombre de la fase}}
 
-- [ ] **T1** — {{Acción concreta}}. Ficheros: `{{ruta}}`.
-- [ ] **T2** — Test: {{qué se prueba}}. Fichero: `{{ruta}}.test.ts`.
+- [ ] **T1** — {{Acción concreta}}.
+  - Test: {{qué comprueba}}. Fichero: `{{ruta}}.test.ts`.
+  - Código: `{{ruta}}`.
+- [ ] **T2** — {{…}}
 
 ### Fase 2: {{nombre de la fase}}
 

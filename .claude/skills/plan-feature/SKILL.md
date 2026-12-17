@@ -49,7 +49,10 @@ Lee [assets/template.md](assets/template.md) y rellénalo completo, sustituyendo
    - Checkboxes `- [ ]`, numeradas `T1`, `T2`… y agrupadas en fases si ayuda.
    - Cada tarea dura **entre 5 y 10 minutos**. Si una tarea es mayor, divídela; si es trivial, únela a otra.
    - Cada tarea es una acción concreta e indica los ficheros que toca.
-   - **Los tests son tareas propias**, junto a la tarea que prueban (no todos al final). Para un bug, la primera tarea es un test que reproduce el fallo.
+   - **TDD: cada tarea incluye su test y su código.** Primero se escribe el test, que debe fallar. Después va el código mínimo que lo hace pasar. Indica en la tarea el fichero de test, el fichero de código y qué comprueba el test. No hagas tareas de «solo test» ni dejes los tests para el final.
+   - Para un bug, el test de la primera tarea reproduce el fallo.
+   - **Al terminar cada tarea se hace un commit con su test, su código y el plan actualizado.** Por eso cada tarea tiene que ser un cambio coherente que se pueda commitear solo.
+   - Si el paquete no tiene tests configurados (hoy, los frontends), la tarea indica cómo se verifica: build, prueba manual o script de Playwright. Anótalo en «Decisiones tomadas por el agente».
    - Ordénalas para que tras cada una el proyecto compile y los tests pasen.
    - Termina con tareas de verificación: suite de tests completa y prueba manual del flujo.
 6. **Criterios de aceptación**: checkboxes `- [ ]`, numerados `CA1`, `CA2`…, observables y verificables (preferiblemente «Dado…, cuando…, entonces…»). Incluye los casos de error y de permisos/roles si aplican.
@@ -62,7 +65,7 @@ Elimina de la plantilla los textos de ayuda entre llaves; no dejes ningún `{{` 
 
 ## 5. Avisar en Slack
 
-Cuando el plan esté guardado, avisa en el canal de Slack **#curso-cc5** con la herramienta de enviar mensajes del servidor MCP `slack` (configurado en `.mcp.json`). Si necesitas el ID del canal, búscalo antes por su nombre con la herramienta de búsqueda de canales del mismo servidor.
+Cuando el plan esté guardado, avisa en el canal de Slack **#curso-cc5** con la herramienta `slack_post_message` del servidor MCP `slack` (`@modelcontextprotocol/server-slack`, configurado en `.mcp.json`). Esa herramienta necesita el ID del canal: búscalo antes por su nombre con `slack_list_channels`.
 
 Mensaje (en español, breve):
 

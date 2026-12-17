@@ -12,9 +12,11 @@ Entrada del usuario: $ARGUMENTS
 
 ## 1. Localizar el plan
 
+**El usuario tiene que indicar qué plan se implementa. Hasta que lo haga, no se toca nada**: ni ramas, ni código, ni el plan.
+
 - Si la entrada es una ruta o un nombre, abre `plans/<nombre>.md`.
 - Si es un número de issue, busca en `plans/` el fichero `*-<num>-*.md`.
-- Si no hay entrada o hay varias coincidencias, lista los planes de `plans/` con su estado y pregunta cuál.
+- Si no hay entrada o hay varias coincidencias, lista los planes de `plans/` con su estado. Pregunta cuál implementar y espera la respuesta.
 
 ## 2. Comprobar que se puede empezar
 
@@ -27,27 +29,31 @@ Para si se da alguna de estas situaciones y explica qué falta:
 ## 3. Preparar la rama
 
 - Usa el nombre del campo **Rama** de los metadatos del plan.
-- Si la rama no existe, créala desde `main`: `git switch main` y `git switch -c <rama>`.
+- La rama base es **`development`**:
+  - Si `development` no existe, créala primero desde `main` o desde `master`, la que exista: `git switch -c development main`.
+  - Si no existe ninguna de las dos, para y pregunta.
+- Si la rama del plan no existe, créala desde `development`: `git switch development` y `git switch -c <rama>`.
 - Si ya existe, cámbiate a ella (`git switch <rama>`) y continúa desde la primera tarea sin marcar.
 - Cambia el **Estado** del plan a `En curso`.
 
-## 4. Implementar tarea a tarea
+## 4. Implementar tarea a tarea, con TDD estricto
 
 Antes de empezar, lee `CLAUDE.md` y los ficheros citados en la sección **Contexto** del plan.
 
-Para cada tarea sin marcar (`- [ ]`), en orden:
+Para cada tarea sin marcar (`- [ ]`), de una en una y en orden:
 
-1. Haz **solo** lo que dice la tarea, en los ficheros que indica, siguiendo los patrones del proyecto que cita el plan.
-2. Comprueba que el proyecto sigue sano:
-   - Si has tocado la API: `npm test`, o un test concreto con `npx vitest run <fichero>` desde `packages/api`.
-   - Si has tocado un frontend: `npm run build -w @resttek/<paquete>`.
-   - Si la tarea es un test, ejecútalo y comprueba que pasa. Si es un test que reproduce un bug, comprueba primero que **falla** antes del arreglo.
-3. Si pasa, marca la tarea en el plan: `- [ ]` → `- [x]`.
-4. Si no consigues completarla o descubres que el plan está mal, **para y pregunta**. No improvises cambios fuera del alcance. Anota el problema en una sección `## Notas de implementación` al final del plan.
+1. **Rojo.** Escribe primero el test de la tarea. Ejecútalo y comprueba que **falla**, y que falla por el motivo esperado, no por un error de compilación o de import. Si pasa sin tocar el código, el test no prueba nada: corrígelo.
+2. **Verde.** Escribe el código mínimo para que el test pase. Haz **solo** lo que dice la tarea, en los ficheros que indica, siguiendo los patrones del proyecto que cita el plan.
+3. **Refactor.** Limpia el código si hace falta, sin cambiar el comportamiento.
+4. **Comprueba** que todo sigue en verde:
+   - API: `npm test`, o un test concreto con `npx vitest run <fichero>` desde `packages/api`.
+   - Frontend: `npm run build -w @resttek/<paquete>`. Los frontends no tienen tests configurados: verifica como indique la tarea (build, prueba manual o Playwright) y anótalo en «Notas de implementación».
+5. **Marca** la tarea en el plan: `- [ ]` → `- [x]`.
+6. **Commit** de la tarea con su test, su código y el plan actualizado. Sigue el comando `/commit` (`.claude/commands/commit.md`): Conventional Commits, en español, con `Refs: #<issue>` si el plan tiene issue. **No preguntes al usuario por el mensaje**, para no bloquear el desarrollo.
 
-Haz un commit al terminar cada fase, siguiendo las reglas de `.claude/commands/commit.md` (Conventional Commits, en español). Incluye el fichero del plan actualizado y añade `Refs: #<issue>` si el plan tiene issue.
+Si no consigues completar una tarea o descubres que el plan está mal, **para y pregunta**. No improvises cambios fuera del alcance. Anota el problema en una sección `## Notas de implementación` al final del plan.
 
-No hagas `git push`, no hagas merge a `main` y no borres ramas: eso lo decide el usuario.
+No hagas `git push`, no hagas merge a `development` ni a `main` y no borres ramas: eso lo decide el usuario.
 
 ## 5. Verificar los criterios de aceptación
 
@@ -61,7 +67,7 @@ Cuando todas las tareas estén marcadas:
 
 ## 6. Avisar en Slack
 
-Avisa en el canal de Slack **#curso-cc5** con la herramienta de enviar mensajes del servidor MCP `slack` (configurado en `.mcp.json`). Si necesitas el ID del canal, búscalo antes por su nombre con la herramienta de búsqueda de canales del mismo servidor.
+Avisa en el canal de Slack **#curso-cc5** con la herramienta `slack_post_message` del servidor MCP `slack` (`@modelcontextprotocol/server-slack`, configurado en `.mcp.json`). Esa herramienta necesita el ID del canal: búscalo antes por su nombre con `slack_list_channels`.
 
 Mensaje (en español, breve):
 
@@ -82,8 +88,10 @@ Si el servidor de Slack no está disponible, no está autorizado o el envío fal
 
 Responde con:
 
-- La rama y la lista de commits creados (`git log --oneline main..HEAD`).
+Un **resumen breve**:
+
+- La rama y la lista de commits creados (`git log --oneline development..HEAD`).
 - Las tareas y los criterios de aceptación completados, y los que quedan pendientes con su motivo.
 - El resultado de los tests y de los builds.
 - Si se ha podido avisar en Slack.
-- El siguiente paso que le toca al usuario: revisar, probar a mano y mergear a `main`.
+- El siguiente paso que le toca al usuario: revisar, probar a mano y mergear a `development`.

@@ -1,7 +1,7 @@
 ---
 description: Crea un commit siguiendo la especificación Conventional Commits
 argument-hint: "[pista opcional sobre el cambio o el scope]"
-allowed-tools: Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git add:*), Bash(git commit:*)
+allowed-tools: Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git add:*), Bash(git commit:*), Bash(echo:*), AskUserQuestion
 ---
 
 Crea un commit de los cambios actuales siguiendo [Conventional Commits 1.0.0](https://www.conventionalcommits.org/es/v1.0.0/).
@@ -10,20 +10,24 @@ Indicaciones adicionales del usuario (pueden estar vacías): $ARGUMENTS
 
 ## Contexto
 
-- Estado: !`git status --short`
-- Cambios preparados (staged): !`git diff --cached --stat`
-- Cambios sin preparar: !`git diff --stat`
-- Últimos commits (para mantener el estilo): !`git log --oneline -10`
+Si un comando falla, en su lugar aparece «el repositorio no está inicializado».
+
+- Estado: !`git status --short 2>/dev/null || echo "el repositorio no está inicializado"`
+- Cambios preparados (staged): !`git diff --cached --stat 2>/dev/null || echo "el repositorio no está inicializado"`
+- Cambios sin preparar: !`git diff --stat 2>/dev/null || echo "el repositorio no está inicializado"`
+- Últimos commits (para mantener el estilo): !`git log --oneline -10 2>/dev/null || echo "el repositorio no está inicializado"`
+
+Si el contexto dice «el repositorio no está inicializado», decide qué hacer: compruébalo con `git status`. Si de verdad no es un repositorio git, díselo al usuario y para. No ejecutes `git init` sin que el usuario lo pida. Si solo falla `git log` porque todavía no hay commits, sigue con normalidad.
 
 ## Pasos
 
 1. Si no hay nada en staging, revisa los cambios sin preparar y añade con `git add <ficheros>` solo los relacionados con el cambio. No uses `git add -A` ni `git add .`. No añadas ficheros con secretos (`.env`, credenciales), bases de datos (`*.db`) ni artefactos (`.angular/`, `dist/`, `node_modules/`).
 2. Lee el diff preparado (`git diff --cached`) para entender qué cambia y por qué.
 3. Si los cambios mezclan propósitos distintos (por ejemplo, un fix y una feature), no los juntes: propón dividirlos en varios commits y pregunta antes de seguir.
-4. Redacta el mensaje con el formato de abajo y haz el commit con un heredoc para respetar los saltos de línea.
-5. Muestra el resultado con `git log -1 --stat`.
-
-Si el directorio no es un repositorio git, dilo y para: no ejecutes `git init` sin que el usuario lo pida.
+4. Redacta el mensaje con el formato de abajo. **Antes de hacer el commit**, muéstraselo al usuario y pregúntale con la herramienta `AskUserQuestion` si le parece bien. Si dice que no, prepara otro mensaje teniendo en cuenta lo que haya indicado y vuelve a preguntar. Sigue solo cuando acepte uno.
+   - Excepción: si te invoca la skill `implement-plan`, o las indicaciones dicen «sin confirmar», no preguntes, para no bloquear el desarrollo.
+5. Haz el commit con el mensaje aceptado. Usa un heredoc para respetar los saltos de línea.
+6. Muestra el resultado con `git log -1 --stat`.
 
 ## Formato del mensaje
 
