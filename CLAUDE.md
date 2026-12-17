@@ -56,10 +56,12 @@ Angular 21 con standalone components, **signals** y **zoneless** (sin `zone.js`)
 
 ## Flujo de trabajo con Claude Code
 
-- `/plan-feature <issue o descripción>` genera un plan en `plans/<yyyyMMdd>-<issue>-<descripcion>.md` (rama: el mismo nombre sin la fecha). Cada tarea lleva su test y su código.
-- `/implement-plan <plan>` lo implementa en esa rama, sacada de `development`, con TDD estricto y un commit por tarea.
+- `/plan-feature <nº de issue>` lee la issue con `gh` (la indica siempre el usuario), genera un plan en `plans/<yyyyMMdd>-<issue>-<descripcion>.md` (rama: el mismo nombre sin la fecha) y lo sube como comentario de la issue (empieza por `<!-- resttek-plan -->`). Cada tarea lleva su test y su código. Si el plan afecta a varias aplicaciones, las tareas se agrupan por aplicación y por oleadas para poder implementarlas en paralelo.
+- `/implement-plan <nº de issue>` exige que el plan exista en la issue; si no, no implementa nada. Trabaja en git worktrees (en `../resttek-worktrees/`): uno de integración con la rama del plan, sacada de `development`, y, si hay varios grupos, un worktree y un subagente por grupo en paralelo. TDD estricto y un commit por tarea. Al terminar empuja la rama y deja una PR contra `development` lista para revisar (sin mergearla).
 - `/commit` hace commits con Conventional Commits y pide confirmación del mensaje, salvo cuando lo usa `implement-plan`.
 - Las dos skills avisan al terminar en el canal de Slack #curso-cc5.
+- `/owasp-audit [paquete]` audita contra el OWASP Top 10:2025: lanza dos subagentes `owasp-auditor` (`.claude/agents/`, solo lectura) con A01–A05 y A06–A10 y genera `owasptop10.md`.
+- Agente `github-issue-creator` (`.claude/agents/`): crea issues en GitHub con `gh` y las etiqueta con su tipo (`bug`, `feature`…) y el proyecto (`proyecto:api`, `proyecto:web-admin`…).
 - MCP en `.mcp.json`: `context7` (documentación de librerías), `slack` y `playwright`. Las claves se leen de las variables de entorno `CONTEXT7_API_KEY`, `SLACK_BOT_TOKEN` y `SLACK_TEAM_ID`; nunca se escriben en el repo.
 - Hooks en `.claude/settings.json` (scripts en `.claude/hooks/`):
   - Se bloquea leer ficheros `.env*`, salvo `.env.example`. También bloquea comandos que solo los mencionan.

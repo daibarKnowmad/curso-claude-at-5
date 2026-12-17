@@ -9,6 +9,7 @@
 | Issue | {{ISSUE}} |
 | Tipo | {{TIPO}} |
 | Paquetes afectados | {{PAQUETES}} |
+| Plan en la issue | {{URL del comentario, tras publicarlo}} |
 | Fecha | {{FECHA}} |
 | Estado | Borrador |
 | Estimación total | {{ESTIMACION}} |
@@ -31,22 +32,34 @@
 
 - {{Lo que no se va a hacer aquí, aunque esté relacionado}}
 
+## Estrategia de implementación
+
+{{Una sola aplicación: «Secuencial, un único worktree». Varias aplicaciones: «Paralela con subagentes, un worktree por grupo más uno de integración», con la tabla de oleadas y grupos.}}
+
+| Oleada | Grupo (aplicación) | Depende de | Tareas |
+| --- | --- | --- | --- |
+| 1 | {{api}} | — | T1–T4 |
+| 2 | {{web-admin}} | {{api}} | T5–T7 |
+| 2 | {{web-empleados}} | {{api}} | T8–T10 |
+
+Los grupos de una misma oleada son independientes y no tocan los mismos ficheros.
+
 ## Tareas
 
-Cada tarea dura entre 5 y 10 minutos y se hace con TDD: primero el test (que falla), luego el código que lo hace pasar. Al terminarla, el proyecto compila, los tests están en verde y se hace un commit con el test, el código y este plan.
+Cada tarea dura entre 5 y 10 minutos y se hace con TDD: primero el test (que falla), luego el código que lo hace pasar. Al terminarla, el proyecto compila, los tests están en verde y se hace un commit con el test y el código.
 
-### Fase 1: {{nombre de la fase}}
+### Grupo: {{paquete, p. ej. api}}
 
 - [ ] **T1** — {{Acción concreta}}.
   - Test: {{qué comprueba}}. Fichero: `{{ruta}}.test.ts`.
   - Código: `{{ruta}}`.
 - [ ] **T2** — {{…}}
 
-### Fase 2: {{nombre de la fase}}
+### Grupo: {{otro paquete; solo si el plan afecta a varias aplicaciones}}
 
 - [ ] **T3** — {{…}}
 
-### Verificación final
+### Verificación final (integración)
 
 - [ ] **TN** — Ejecutar `npm test` y comprobar que todo pasa.
 - [ ] **TN+1** — Probar a mano el flujo completo: {{pasos}}.
